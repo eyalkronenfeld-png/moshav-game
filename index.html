@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>מקימים מושב</title>
+<meta name="claude:search" content="משחק כיתתי על מושבי העולים בשנות החמישים. ארבע קבוצות מקימות מושב, מצביעות על חמש דילמות, ורואות על הלוח את המושבים נבנים ואת הדירוג. נראה כמו כרזה מצוירת.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Secular+One&display=swap">
+<style>
+:root{--ink:#14272e;--sea:#0f5c6b;--deep:#0a3f4b;--sun:#ffc83d;--brick:#c2412d;--paper:#fff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color-scheme:light;background:var(--deep);color:var(--ink);font:600 17px/1.45 Assistant,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Secular One","Segoe UI",Arial,sans-serif;font-weight:400;line-height:1.1;margin:0}
+button{font:inherit;color:inherit;border:0;border-radius:10px;min-height:44px;padding:8px 18px;cursor:pointer;background:#e3eef0}
+button:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+p{margin:0}
+
+/* הלוח */
+#board{display:grid;grid-template-columns:minmax(0,37fr) minmax(0,63fr);height:100%}
+#side{background:var(--sea);color:#fff;padding:clamp(16px,2vw,36px);display:flex;flex-direction:column;gap:clamp(10px,1.5vh,20px);overflow:auto}
+#side h1{font-size:clamp(34px,3.7vw,68px)}
+#side h2{font-size:clamp(26px,2.5vw,46px)}
+#side .big{font-size:clamp(18px,1.45vw,27px)}
+#main{flex:1;display:flex;flex-direction:column;gap:clamp(10px,1.6vh,20px)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:clamp(16px,1.2vw,22px)}
+#clock{font-size:clamp(34px,3.4vw,62px);color:var(--sun);min-width:2ch;text-align:center}
+.opt{background:#fff;color:var(--ink);border-radius:12px;padding:clamp(9px,1.2vh,16px) 16px;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center;font-size:clamp(17px,1.4vw,26px);line-height:1.25}
+.opt .num{font-size:1.5em;color:var(--brick)}
+.opt .more{grid-column:2;display:flex;flex-wrap:wrap;gap:6px;font-size:.78em}
+.chip{color:#fff;border-radius:6px;padding:1px 9px}
+.fact{background:var(--sun);color:var(--ink);border-radius:12px;padding:14px 18px;font-size:clamp(17px,1.4vw,26px);line-height:1.35}
+.fact b{display:block;font-family:"Secular One",Arial,sans-serif;font-weight:400}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ctl button{background:var(--deep);color:#fff;font-size:15px;padding:6px 13px}
+#next{background:var(--sun);color:var(--ink);font-size:clamp(19px,1.5vw,28px);flex:1 1 100%;min-height:56px}
+#qr{background:#fff;padding:6px;border-radius:12px;width:min(100%,35vh)}
+#qr svg{display:block;width:100%;height:auto}
+#off{background:var(--brick);border-radius:8px;padding:6px 12px}
+ol{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+ol li{display:grid;grid-template-columns:2ch 1fr auto;gap:12px;align-items:center;border-radius:12px;padding:8px 16px;color:#fff;font-size:clamp(18px,1.6vw,30px)}
+#side a{color:var(--sun)}
+
+#land{display:grid;grid-template:repeat(2,minmax(0,1fr))/repeat(2,minmax(0,1fr));gap:6px;padding:6px}
+.vil{position:relative;display:flex;flex-direction:column;background:#fff;overflow:hidden;border-radius:6px}
+.vil svg{flex:1;min-height:0;width:100%;display:block}
+.vil.first{box-shadow:0 0 0 5px var(--sun);z-index:1}
+.name{position:absolute;top:10px;right:10px;color:#fff;border-radius:8px;padding:4px 14px;font-size:clamp(17px,1.5vw,28px)}
+.rank{position:absolute;top:10px;left:10px;background:#fff;border-radius:8px;padding:4px 13px;font-size:clamp(17px,1.5vw,28px)}
+.first .rank{background:var(--sun)}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 14px;padding:8px 14px 10px;font-size:clamp(14px,1.05vw,20px);line-height:1.2}
+.bar{height:11px;border-radius:6px;background:#d5e0e3;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;border-radius:6px;transition:width .8s}
+.up{color:#1c7a3d}.down{color:#b3261e}
+.picks{display:flex;gap:6px;padding:0 14px 10px;align-items:center;font-size:clamp(14px,1.05vw,20px)}
+.picks button{flex:1;font-family:"Secular One",Arial,sans-serif}
+.picks button[aria-pressed=true]{color:#fff;background:var(--c)}
+.done{position:absolute;top:58px;right:10px;background:#fff;border-radius:8px;padding:2px 12px}
+
+/* הטלפון */
+#phone{min-height:100%;background:var(--c,var(--sea));color:#fff;padding:20px max(16px,calc((100% - 520px)/2));display:flex;flex-direction:column;gap:14px}
+#phone h1{font-size:36px}#phone h2{font-size:27px}
+#phone button{background:#fff;color:var(--ink);font-size:20px;line-height:1.25;text-align:start;padding:16px 18px;min-height:72px;border-inline-start:0}
+#phone button[aria-pressed=true]{background:var(--sun)}
+#phone .stat{background:#fff;color:var(--ink);border-radius:12px;font-size:16px}
+#phone .foot{margin-top:auto;font-size:15px}
+
+.pop{transform-box:fill-box;transform-origin:50% 100%;animation:pop .7s cubic-bezier(.2,1.5,.4,1) backwards}
+@keyframes pop{from{transform:scale(0)}}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}.bar i{transition:none}}
+@media(max-width:860px){#board{display:block;height:auto}#land{grid-template-rows:auto}.vil svg{aspect-ratio:1.5}.stat{gap:4px 8px;padding-inline:8px}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="board" hidden>
+  <section id="side">
+    <div id="main"></div>
+    <div class="ctl">
+      <button id="next"></button>
+      <button id="back">חזרה</button>
+      <button id="manual"></button>
+      <button id="code"></button>
+      <button id="full">מסך מלא</button>
+      <button id="reset">משחק חדש</button>
+      <span id="off">אין חיבור לטלפונים. אפשר לבחור מהמחשב.</span>
+    </div>
+  </section>
+  <section id="land" aria-label="ארבעת המושבים"></section>
+</div>
+<main id="phone" hidden></main>
+
+<script>
+{
+/* ---------- תוכן ---------- */
+const SECONDS = 30;
+const METERS = ['דיור','פרנסה','קהילה'];
+const LETTERS = ['א','ב','ג'];
+const TEAMS = [
+  {name:'גבול הצפון',        c:'#1f66a8', sky:['#6fc3e0','#d9f1ee'], far:'#7fb7a3', mid:'#4f9468', land:'#8fbb58', field:'#5d8f36', tree:'pine'},
+  {name:'עמק בית שאן',       c:'#2b7a4b', sky:['#58bcd6','#fff0c2'], far:'#b59bb0', mid:'#8fae72', land:'#c9c265', field:'#7da23c', tree:'palm'},
+  {name:'פרוזדור ירושלים',   c:'#b23a28', sky:['#7cc0e8','#ffe3cf'], far:'#a9b59a', mid:'#7f955f', land:'#cdb27c', field:'#8a9c45', tree:'cypress'},
+  {name:'הנגב',              c:'#a85d08', sky:['#4fb4d8','#ffe2a0'], far:'#d9a273', mid:'#d08a4e', land:'#e8bd76', field:'#9da544', tree:'cactus'}
+];
+/* fx = [דיור, פרנסה, קהילה] */
+const ROUNDS = [
+  {title:'דיור', q:'הגעתם לשטח כמעט ריק. איפה תגורו?',
+   opts:[
+    {t:'באוהלים, ומתחילים לעבוד מחר', fx:[1,2,1]},
+    {t:'בפחונים ובבדונים, עד שייבנו בתים', fx:[2,1,1]},
+    {t:'מחכים במעברה עד שיהיו בתי קבע', fx:[3,0,0]}],
+   fact:'היו מושבים שהוקמו בכפרים ערביים שהתרוקנו במלחמת העצמאות, והעולים גרו בבתים שנשארו. במקומות אחרים גרו בפחונים, בבדונים ולפעמים באוהלים.'},
+  {title:'אנשים', q:'מי יגור יחד במושב?',
+   opts:[
+    {t:'משפחות מאותה ארץ', fx:[0,1,3]},
+    {t:'שתי קבוצות מארצות שונות', fx:[1,2,0]},
+    {t:'שתי קבוצות, עם ועד משותף לשתיהן', fx:[1,1,2]}],
+   fact:'בדרך כלל יישבו יחד עולים מאותו אזור. במושב חדיד צורפו לעולי תימן עולים מרומניה, ונוצרה מתיחות בין הקבוצות.'},
+  {title:'פרנסה', q:'רובכם באתם מהעיר. ממה תתפרנסו?',
+   opts:[
+    {t:'רק מחקלאות, כבר מהיום הראשון', fx:[0,1,1]},
+    {t:'מעבודה בשכר: בונים בתים וסוללים כבישים', fx:[2,2,0]},
+    {t:'חצי יום עבודה בשכר וחצי יום בשדה', fx:[1,2,1]}],
+   fact:'בהתחלה המתיישבים עבדו בשכר: בנו את הבתים שלהם, הניחו קווי מים וסללו כבישים. כך התפרנסו עד שהמשק החקלאי התבסס.'},
+  {title:'המדריך', q:'הגיע מדריך ממושב ותיק. מי מחליט?',
+   opts:[
+    {t:'המדריך, כי יש לו ניסיון', fx:[1,3,-1]},
+    {t:'התושבים לבד, כי זה המושב שלהם', fx:[0,0,3]},
+    {t:'המדריך מלמד תושבים לנהל, וזה לוקח זמן', fx:[0,1,2]}],
+   fact:'בהתחלה המדריך היה גם מזכיר המושב. המדריכים באו לשנה או שנתיים, וניסו להכשיר תושבים שינהלו את המושב אחריהם.'},
+  {title:'משבר', q:'אין כביש, אין תאורה, ומשפחות אורזות. מה עושים?',
+   opts:[
+    {t:'מביאים משפחות חדשות במקום מי שעוזב', fx:[0,3,-1]},
+    {t:'משקיעים קודם בכביש, במים ובתאורה', fx:[2,1,0]},
+    {t:'כל המושב מתגייס לעזור למשפחות', fx:[0,0,3]}],
+   fact:'היו גלים של עזיבה לערים ובחזרה למעברות. המוסדות צירפו משפחות חדשות, לפעמים מארצות אחרות ובניגוד לדעת הוותיקים, וזה יצר עוד קשיים.'}
+];
+const ENDING = 'תוך שנים אחדות הוקמו בארץ מאות כפרים שיושבו בעולים. הם הוציאו משפחות מהמעברות ונתנו להן בית ואדמה, אבל רבים מהם סבלו גם אחר כך ממצוקה כלכלית וחברתית.';
+
+/* ---------- חישוב ---------- */
+const $ = id => document.getElementById(id);
+const fresh = () => ({phase:'lobby', round:0, end:0, picks:TEAMS.map(()=>[]), owner:TEAMS.map(()=>null)});
+/* כמה סיבובים כבר נחשפו */
+const shown = s => s.phase==='lobby' ? 0 : s.phase==='vote' ? s.round : s.phase==='final' ? ROUNDS.length : s.round+1;
+const meters = (s,t) => {
+  const m=[2,2,2];
+  for(let r=0;r<shown(s);r++){ const o=ROUNDS[r].opts[s.picks[t][r]]; if(o) o.fx.forEach((v,i)=>m[i]=Math.max(0,m[i]+v)); }
+  return m;
+};
+const score = m => m[0]+m[1]+m[2]+Math.min(...m);
+const ranks = s => { const p=TEAMS.map((_,t)=>score(meters(s,t))); return p.map(x=>1+p.filter(y=>y>x).length); };
+const statHTML = (m,c,d) => `<div class="stat">${METERS.map((n,i)=>`<div>${n} ${m[i]}${d&&d[i]?` <span class="${d[i]>0?'up':'down'}" dir="ltr">${d[i]>0?'+':'−'}${Math.abs(d[i])}</span>`:''}<div class="bar"><i style="width:${Math.min(100,m[i]/14*100)}%;background:${c}"></i></div></div>`).join('')}</div>`;
+const fxText = fx => fx.map((v,i)=>v?`<span class="${v>0?'up':'down'}">${METERS[i]} <span dir="ltr">${v>0?'+':'−'}${Math.abs(v)}</span></span>`:'').join(' ');
+
+/* ---------- ציור ---------- */
+const g = (x,y,k,body) => `<g transform="translate(${x} ${y}) scale(${k})">${body}</g>`;
+const shadow = w => `<ellipse cx="4" cy="0" rx="${w}" ry="3.5" fill="#14272e" opacity=".22"/>`;
+const D = {
+  tent:()=>shadow(23)+`<path d="M-21 0 0-27 21 0Z" fill="#f4ecd6"/><path d="M0-27 21 0H6Z" fill="#cdbf9b"/><path d="M-5 0 0-19 6 0Z" fill="#4b4636"/>`,
+  tin:()=>shadow(24)+`<path d="M-22 0V-17H22V0Z" fill="#b9c6ca"/><path d="M8 0V-17H22V0Z" fill="#8c9ca2"/><path d="M-25-16-20-24H20L25-16Z" fill="#7c8c93"/>${[-16,-10,-4,2].map(x=>`<path d="M${x}-16V0" stroke="#92a3a9"/>`).join('')}<path d="M-6 0V-12H2V0Z" fill="#51433a"/>`,
+  plot:()=>`<path d="M-20 0-14-9H22L16 0Z" fill="#a58a5e"/><path d="M-20 0-14-9H22L16 0Z" fill="none" stroke="#fff" stroke-dasharray="3 3"/><path d="M-20 0V-9M22-9V-18M16 0V-9M-14-9V-18" stroke="#6b4a2c" stroke-width="2"/>`,
+  house:()=>shadow(26)+`<path d="M-21 0V-19H22V0Z" fill="#fff8ea"/><path d="M8 0V-19H22V0Z" fill="#d9cfbb"/><path d="M-26-18-16-32H17L27-18Z" fill="#d2482f"/><path d="M5-18 9-32H17L27-18Z" fill="#a83420"/><path d="M-3 0V-13H5V0Z" fill="#2f6f86"/><path d="M-16-13H-8V-6H-16ZM11-13H18V-6H11Z" fill="#69b3c8"/>`,
+  hall:()=>shadow(38)+`<path d="M-32 0V-30H32V0Z" fill="#fff"/><path d="M14 0V-30H32V0Z" fill="#d3dee0"/><path d="M-36-30H36V-36H-36Z" fill="#1f7c8c"/><path d="M-7 0V-19H7V0Z" fill="#0f5c6b"/><path d="M-26-22H-14V-11H-26ZM18-22H28V-11H18Z" fill="#69b3c8"/><path d="M0-36V-66" stroke="#51433a" stroke-width="2"/><path d="M0-66H25V-49H0Z" fill="#fff"/><path d="M0-63.500H25M0-51.500H25" stroke="#1f5fb0" stroke-width="2.600"/><path d="M12.500-61.500 16-55.500H9ZM12.500-53.500 9-59.500H16Z" fill="none" stroke="#1f5fb0"/>`,
+  tower:()=>shadow(15)+`<path d="M-11 0-7-36M11 0 7-36M-9-14 8-27M9-14-8-27" stroke="#6d7c80" stroke-width="2.500" fill="none"/><path d="M-14-36H14V-55H-14Z" fill="#dfe8ea"/><path d="M4-36V-55H14V-36Z" fill="#a9b9bd"/><path d="M-16-55 0-63 16-55Z" fill="#c2412d"/>`,
+  tractor:()=>shadow(20)+`<path d="M-16-7V-16H2V-25H13V-7Z" fill="#d2482f"/><path d="M4-23H11V-16H4Z" fill="#bfe3ea"/><path d="M-11-16V-24" stroke="#333" stroke-width="2"/><circle cx="8" cy="-7" r="8" fill="#26312f"/><circle cx="8" cy="-7" r="3" fill="#ffc83d"/><circle cx="-11" cy="-4.500" r="5" fill="#26312f"/>`,
+  truck:()=>shadow(28)+`<path d="M-26-6V-21H6V-6Z" fill="#3f7d5a"/><path d="M6-6V-19H16L22-12V-6Z" fill="#2c5c41"/><path d="M9-17H15L18-12H9Z" fill="#bfe3ea"/><path d="M-22-21V-28H-12V-21ZM-9-21V-26H1V-21Z" fill="#c79a5b"/><circle cx="-17" cy="-5" r="5.500" fill="#26312f"/><circle cx="13" cy="-5" r="5.500" fill="#26312f"/>`,
+  lamp:()=>`<path d="M0 0V-40H9" stroke="#33474d" stroke-width="2.500" fill="none"/><circle cx="10" cy="-37" r="8" fill="#ffe27a" opacity=".55"/><circle cx="10" cy="-37" r="3.500" fill="#fff6c9"/>`,
+  person:(c,hat)=>`<ellipse cx="1" cy="0" rx="5" ry="1.500" opacity=".25"/><path d="M-3 0V-7H3V0Z" fill="#33474d"/><path d="M-4.500-6V-13Q0-17 4.500-13V-6Z" fill="${c}"/><circle cx="0" cy="-17.500" r="3.500" fill="#c98f63"/>${hat?'<path d="M-6-18.500H6L3.500-20Q0-25-3.500-20Z" fill="#f4ecd6"/>':'<path d="M-3.500-18Q0-24 3.500-18Z" fill="#3a2a20"/>'}`,
+  pine:()=>shadow(9)+`<path d="M-2 0V-10H2V0Z" fill="#5a3f2a"/><path d="M-13-8 0-30 13-8ZM-10-20 0-40 10-20Z" fill="#2f6b45"/><path d="M0-30 13-8H2ZM0-40 10-20H1Z" fill="#214f33"/>`,
+  cypress:()=>shadow(7)+`<path d="M0-46Q9-18 5-2H-5Q-9-18 0-46Z" fill="#3b6b3f"/><path d="M0-46Q9-18 5-2H1Z" fill="#28502d"/>`,
+  palm:()=>shadow(8)+`<path d="M-2 0Q3-18 0-34L4-34Q7-16 3 0Z" fill="#7a5a38"/><path d="M2-34Q-14-44-19-28Q-9-34 2-34Q-8-52 5-50Q3-42 2-34Q14-50 21-34Q12-38 2-34Q18-30 15-20Q9-30 2-34Z" fill="#3e8648"/>`,
+  cactus:()=>shadow(9)+`<path d="M-3 0V-26Q0-30 3-26V0ZM-12-20Q-12-9-3-9V-13Q-8-13-8-20ZM12-24Q12-13 3-13V-17Q8-17 8-24Z" fill="#4c8a50"/>`,
+  field:(c,i)=>`<path d="M0 0H56L62 30H-6Z" fill="#8b5a35"/>${[7,17,27,37,47].map(x=>`<path d="M${x} 2 ${x-28>0?x+2.5:x-2.5} 28" stroke="${i%2?c:'#f0c541'}" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 6"/>`).join('')}`,
+  flags:()=>`<path d="M0 0Q75 26 150 0" fill="none" stroke="#fff" stroke-width="1.500"/>${[12,34,56,78,100,122].map((x,i)=>`<path d="M${x} ${[4,9,12,12,9.5,5][i]}h13l-6.500 12Z" fill="${['#ffc83d','#d2482f','#fff','#1f7c8c'][i%4]}"/>`).join('')}`
+};
+const SLOTS=[[76,145],[118,133],[162,146],[248,146],[292,133],[334,145]];
+const SHIRTS=['#d2482f','#ffc83d'], SHIRTS2=['#1f5fb0','#fff'];
+const seen = TEAMS.map(()=>new Set());
+
+function scene(s,t){
+  const T=TEAMS[t], m=meters(s,t), n=shown(s), p=r=>r<n?s.picks[t][r]:undefined, it=[];
+  const add=(k,y,x,z,body)=>it.push({k,y,x,z,body});
+  add('t1',124,58,1,D[T.tree]()); add('t2',126,352,1.1,D[T.tree]()); if(m[2]<8) add('t3',118,205,.7,D[T.tree]());
+  if(p(0)!==undefined){
+    const built=Math.min(6,Math.max(0,m[0]-3)), first=[D.tent,D.tin,D.plot][p(0)], order=[2,3,1,4,0,5];
+    SLOTS.forEach(([x,y],i)=>{ const h=order.indexOf(i)<built; add((h?'h':'d')+i,y,x,h?1.05:.95,h?D.house():first()); });
+  }
+  if(n){
+    const mixed=p(1)===1||p(1)===2, count=Math.min(12,1+m[2]);
+    for(let i=0;i<count;i++){ const set=mixed&&i%2?SHIRTS2:SHIRTS; add('p'+i+(mixed?'m':''),164+(i*5%9),70+(i*97%262),1.05,D.person(set[(i>>1)%2])); }
+  }
+  for(let i=0;i<Math.min(5,m[1]-2);i++) add('f'+i,205,51+i*61,1,D.field(T.field,i));
+  if(m[0]>=6) add('tower',126,316,.95,D.tower());
+  if(m[2]>=8) add('hall',132,205,.95,D.hall());
+  if(m[1]>=8) add('tractor',202,300,1.1,D.tractor());
+  if(p(3)!==undefined && p(3)!==1) add('guide',176,205,1.35,D.person('#1f7c8c',true));
+  if(p(4)===0) add('truck',192,100,1,D.truck());
+  if(p(4)===1) [90,180,270].forEach((x,i)=>add('lamp'+i,158,x,1,D.lamp()));
+  if(p(4)===2) add('flags',300,130,1,D.flags());
+  it.sort((a,b)=>a.y-b.y); it.forEach(o=>{ if(o.k==='flags') o.y=106; });
+  const old=seen[t], paved=p(2)===1||p(2)===2||p(4)===1;
+  const html=it.map((o,i)=>g(o.x,o.y,o.z,`<g class="${old.has(o.k)?'':'pop'}" style="animation-delay:${i%8*60}ms">${o.body}</g>`)).join('');
+  seen[t]=new Set(it.map(o=>o.k));
+  return `<svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${T.name}">
+  <defs><linearGradient id="s${t}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${T.sky[0]}"/><stop offset="1" stop-color="${T.sky[1]}"/></linearGradient></defs>
+  <rect width="400" height="150" fill="url(#s${t})"/><circle cx="292" cy="52" r="19" fill="#fff3c4"/>
+  <path d="M0 98Q50 58 105 86T215 76T320 82T400 66V160H0Z" fill="${T.far}"/>
+  <path d="M0 116Q75 84 150 110T290 102T400 108V170H0Z" fill="${T.mid}"/>
+  <path d="M0 126Q200 108 400 126V240H0Z" fill="${T.land}"/>
+  <path d="M0 184Q200 170 400 184V200Q200 186 0 200Z" fill="${paved?'#5b666a':'#b98f5a'}"/>${paved?'<path d="M0 192Q200 178 400 192" fill="none" stroke="#fff" stroke-width="1.500" stroke-dasharray="10 8"/>':''}
+  ${html}</svg>`;
+}
+
+/* ---------- חיבור לטלפונים ----------
+   ערוץ Supabase Realtime. ההודעות רק עוברות בין הטלפונים ללוח ולא נשמרות. המפתח הוא מפתח ציבורי. */
+const LIVE = {
+  ws:'wss://povakexoxmskmxjvudcf.supabase.co/realtime/v1/websocket',
+  key:'sb_publishable_rPd-Il-fz0Dc4TF1saa4_Q_OnvLi3zQ',
+  site:'https://eyalkronenfeld-png.github.io/moshav-game/'
+};
+const isPhone = location.hash.startsWith('#play');
+const room = isPhone ? location.hash.slice(6).replace(/\D/g,'') : (()=>{ let r; try{r=localStorage.mroom}catch{} r=r||String(10000+Math.floor(Math.random()*90000)); try{localStorage.mroom=r}catch{} return r; })();
+function connect(onMsg,onStatus){
+  const topic='realtime:moshav-'+room, net={up:false,send};
+  let ws, ref=0, waiting=0, began=0;
+  const push=(event,payload,t=topic)=>{ const n=String(++ref); ws.send(JSON.stringify({topic:t,event,payload,ref:n,join_ref:'1'})); return n; };
+  function send(m){ if(net.up&&ws.readyState===1) push('broadcast',{type:'broadcast',event:'m',payload:m}); }
+  const status=v=>{ if(net.up!==v){ net.up=v; onStatus(); } };
+  function open(){
+    const me=ws=new WebSocket(`${LIVE.ws}?apikey=${LIVE.key}&vsn=1.0.0`); let join; waiting=0; began=Date.now();
+    me.onopen=()=>{ join=push('phx_join',{config:{broadcast:{ack:false,self:false},presence:{enabled:false},postgres_changes:[],private:false}}); };
+    me.onmessage=e=>{
+      if(me!==ws) return; let d; try{d=JSON.parse(e.data)}catch{return}
+      if(d.topic==='phoenix') waiting=0;
+      else if(d.topic!==topic) return;
+      else if(d.event==='phx_reply'&&d.ref===join) d.payload.status==='ok'?status(true):me.close();
+      else if(d.event==='phx_error'||d.event==='phx_close') me.close();
+      else if(d.event==='broadcast'&&d.payload&&d.payload.event==='m') onMsg(d.payload.payload);
+    };
+    me.onclose=()=>{ if(me===ws){ status(false); setTimeout(()=>me===ws&&open(),1500); } };
+  }
+  const drop=()=>{ const old=ws; status(false); open(); try{old.close()}catch{} };
+  setInterval(()=>{ if(!net.up){ if(Date.now()-began>9000) drop(); return; } if(waiting) return drop(); waiting=1; push('heartbeat',{},'phoenix'); },12000);
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&(ws.readyState>1)) drop(); });
+  open(); return net;
+}
+
+/* ---------- מסך הלוח ---------- */
+function startBoard(){
+  $('board').hidden=false;
+  let S=fresh(), hist=[], manual=false, armed=0, qr='', showQR=false;
+  const link=LIVE.site+'#play-'+room;
+  try{ const o=JSON.parse(localStorage.mstate); if(o&&o.S&&o.S.picks.length===4){ S=o.S; hist=o.hist||[]; manual=o.manual; } }catch{}
+  const net=connect(m=>{
+    if(!m||typeof m!=='object') return;
+    if(m.type==='hello') return cast();
+    const t=m.team; if(!Number.isInteger(t)||!TEAMS[t]||typeof m.id!=='string') return;
+    if(m.type==='join' && (!S.owner[t]||S.owner[t]===m.id||m.force)){ S.owner=S.owner.map((o,i)=>i===t?m.id:o===m.id?null:o); draw(); }
+    if(m.type==='pick' && S.owner[t]===m.id && m.round===S.round) pick(t,m.choice);
+  },()=>{ loadQR(); draw(); });
+  const cast=()=>net.send({type:'state',S:{...S,left:left()}});
+  const left=()=>Math.max(0,Math.ceil((S.end-Date.now())/1000));
+  const save=()=>{ try{localStorage.mstate=JSON.stringify({S,hist,manual})}catch{} };
+  const pick=(t,c)=>{ if(S.phase!=='vote'||!Number.isInteger(c)||c<0||c>2) return; S.picks[t][S.round]=c; draw(); };
+  const picked=()=>S.picks.filter(p=>p[S.round]!=null).length;
+
+  /* ספריית הברקוד נטענת רק כשיש אינטרנט, כי בלעדיו אין מה לסרוק */
+  function loadQR(){
+    if(qr||$('qrlib')) return;
+    const x=document.createElement('script'); x.id='qrlib'; x.src='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';
+    x.onload=()=>{ const q=qrcode(0,'M'); q.addData(link); q.make(); qr=q.createSvgTag({cellSize:4,margin:8,scalable:true}); draw(); };
+    x.onerror=()=>{ x.remove(); };
+    document.head.append(x);
+  }
+  const join=()=>`<p class="big">טלפון אחד לכל קבוצה. סורקים, בוחרים מושב, ומשחקים.</p>${qr?`<div id="qr" dir="ltr">${qr}</div>`:''}<p dir="ltr" style="text-align:right;overflow-wrap:anywhere">${link}</p>`;
+  function next(){
+    showQR=false;
+    hist.push(JSON.stringify(S));
+    if(S.phase==='final'){ hist.pop(); return; }
+    if(S.phase==='lobby') S.phase='vote';
+    else if(S.phase==='vote') S.phase='reveal';
+    else if(S.round+1<ROUNDS.length){ S.round++; S.phase='vote'; }
+    else S.phase='final';
+    if(S.phase==='vote') S.end=Date.now()+SECONDS*1000;
+    draw();
+  }
+  function back(){
+    if(!hist.length) return;
+    const owner=S.owner; S=JSON.parse(hist.pop()); S.owner=owner;
+    if(S.phase==='vote') S.end=Date.now()+SECONDS*1000;
+    draw();
+  }
+  function reset(){
+    if(!armed){ armed=setTimeout(()=>{armed=0;draw()},3000); $('reset').textContent='בטוח? לחץ שוב'; return; }
+    clearTimeout(armed); armed=0; const owner=S.owner; S=fresh(); S.owner=owner; hist=[]; seen.forEach(x=>x.clear()); draw();
+  }
+
+  function side(){
+    const R=ROUNDS[S.round];
+    if(S.phase==='lobby') return `<h1>מקימים מושב</h1>
+      <p class="big">שנת 1949. אתם עולים חדשים, ואין מספיק דירות. המדינה שולחת אתכם להקים מושב. חמש החלטות יקבעו איך הוא ייראה.</p>
+      ${manual?'<p class="big">כל קבוצה מחליטה ביחד ואומרת בקול: א, ב או ג.</p>'
+        :net.up?join():'<p class="big">מתחברים לאינטרנט... אם זה לא מסתדר, לחצו "לבחור מהמחשב" ומשחקים בלי טלפונים.</p>'}
+      <p class="big">מנצח המושב עם הכי הרבה נקודות. המדד החלש ביותר נספר פעמיים, אז אל תזניחו אף אחד.</p>`;
+    if(showQR) return `<h1>מצטרפים למשחק</h1>${join()}`;
+    if(S.phase==='final'){
+      const r=ranks(S), o=TEAMS.map((_,i)=>i).sort((a,b)=>r[a]-r[b]);
+      return `<h1>${r.filter(x=>x===1).length>1?'תיקו במקום הראשון':'המקום הראשון: '+TEAMS[o[0]].name}</h1>
+      <ol>${o.map(t=>`<li style="background:${TEAMS[t].c}"><span class="num">${r[t]}</span><span>${TEAMS[t].name}</span><span class="num">${score(meters(S,t))}</span></li>`).join('')}</ol>
+      <div class="fact"><b>ומה קרה באמת?</b>${ENDING}</div>`;
+    }
+    const rev=S.phase==='reveal';
+    return `<div class="top"><span>החלטה ${S.round+1} מתוך ${ROUNDS.length}: ${R.title}</span>${rev?'':`<span id="clock" class="num">${left()}</span>`}</div>
+      <h2>${R.q}</h2>
+      ${R.opts.map((o,i)=>`<div class="opt"><span class="num">${LETTERS[i]}</span><span>${o.t}</span>${rev?`<span class="more">${fxText(o.fx)}</span><span class="more">${TEAMS.map((T,t)=>S.picks[t][S.round]===i?`<span class="chip" style="background:${T.c}">${T.name}</span>`:'').join('')}</span>`:''}</div>`).join('')}
+      ${rev?`<div class="fact"><b>מה קרה באמת?</b>${R.fact}</div>`:`<p class="big" id="count">${picked()} מתוך 4 החליטו</p>`}`;
+  }
+  let sceneKey='';
+  function draw(){
+    $('main').innerHTML=side();
+    const r=ranks(S), n=shown(S), rev=S.phase==='reveal';
+    /* הציור מתחלף רק כשמשהו נבנה, כדי שהאנימציה לא תיקטע */
+    const key=n+JSON.stringify(S.picks.map(p=>p.slice(0,n)));
+    if(key!==sceneKey){ sceneKey=key; $('land').innerHTML=TEAMS.map((_,t)=>`<article class="vil">${scene(S,t)}<div class="info"></div></article>`).join(''); }
+    document.querySelectorAll('.vil').forEach((el,t)=>{
+      const T=TEAMS[t], c=S.picks[t][S.round], o=ROUNDS[S.round].opts[c];
+      el.classList.toggle('first',n>0&&r[t]===1);
+      const status=S.phase==='lobby'?(manual?'':S.owner[t]?'מחוברים':'מחכים לטלפון'):S.phase==='vote'&&!manual?(c!=null?'החליטו':'מתלבטים'):rev&&c==null?'לא החליטו בזמן':'';
+      el.querySelector('.info').innerHTML=`<h3 class="name" style="background:${T.c}">${T.name}</h3>${n?`<span class="rank num">מקום ${r[t]}</span>`:''}${status?`<span class="done">${status}</span>`:''}
+        ${statHTML(meters(S,t),T.c,rev&&o?o.fx:null)}
+        ${manual&&S.phase==='vote'?`<div class="picks" style="--c:${T.c}">${LETTERS.map((l,i)=>`<button data-t="${t}" data-c="${i}" aria-pressed="${c===i}" aria-label="${T.name}, תשובה ${l}">${l}</button>`).join('')}</div>`:''}`;
+    });
+    $('next').textContent=S.phase==='lobby'?'מתחילים':S.phase==='vote'?'חושפים מה קרה':S.phase==='final'?'סוף המשחק':S.round+1<ROUNDS.length?'להחלטה הבאה':'לתוצאות';
+    $('next').disabled=S.phase==='final'; $('back').disabled=!hist.length;
+    $('manual').textContent=manual?'לעבור לטלפונים':'לבחור מהמחשב'; 
+    $('code').hidden=manual||S.phase==='lobby'; $('code').textContent=showQR?'לסגור ברקוד':'ברקוד';
+    $('off').hidden=manual||net.up||S.phase==='lobby';
+    if(!armed) $('reset').textContent='משחק חדש';
+    save(); cast();
+  }
+  $('next').onclick=next; $('back').onclick=back; $('reset').onclick=reset;
+  $('manual').onclick=()=>{manual=!manual;draw()};
+  $('code').onclick=()=>{showQR=!showQR;draw()};
+  $('full').onclick=()=>{ document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{}); };
+  $('land').onclick=e=>{ const b=e.target.closest('[data-t]'); if(b) pick(+b.dataset.t,+b.dataset.c); };
+  addEventListener('keydown',e=>{ if(e.repeat||e.target.closest('button,a')&&e.key!=='ArrowLeft'&&e.key!=='ArrowRight') return;
+    if([' ','Enter','ArrowLeft','PageDown'].includes(e.key)){e.preventDefault();next()} if(['ArrowRight','PageUp'].includes(e.key)){e.preventDefault();back()} });
+  setInterval(()=>{ const c=$('clock'); if(c) c.textContent=left()||'זמן!'; cast(); },1000);
+  draw();
+}
+
+/* ---------- מסך הטלפון ---------- */
+function startPhone(){
+  const el=$('phone'); el.hidden=false;
+  let id, S=null, force=-1, last='', sent=null, heard=0;
+  try{ id=sessionStorage.mid }catch{}
+  id=id||Math.random().toString(36).slice(2); try{sessionStorage.mid=id}catch{}
+  const net=connect(m=>{ if(m&&m.type==='state'){ S=m.S; heard=Date.now(); if(S.phase==='lobby') sent=null; draw(); } },()=>{ send({type:'hello'}); draw(); });
+  const send=m=>net.send({...m,id});
+  function draw(){
+    const t=S?S.owner.indexOf(id):-1, T=TEAMS[t]; let h;
+    el.style.setProperty('--c',T?T.c:'#0f5c6b');
+    if(!S||Date.now()-heard>8000) h='<h1>מקימים מושב</h1><h2>מתחברים ללוח...</h2><p>אם זה לא מתחבר, אמרו את הבחירה שלכם בקול.</p>';
+    else if(!T) h=`<h1>בחרו מושב</h1>${TEAMS.map((x,i)=>`<button data-j="${i}">${x.name}${S.owner[i]?(force===i?'<br>תפוס. לחצו שוב כדי להחליף טלפון':' (תפוס)'):''}</button>`).join('')}`;
+    else {
+      const m=meters(S,t), R=ROUNDS[S.round], srv=S.picks[t][S.round], c=sent&&sent.r===S.round?sent.c:srv, o=R.opts[srv], r=ranks(S)[t];
+      h=`<h1>${T.name}</h1>`;
+      if(S.phase==='lobby') h+='<h2>אתם בפנים</h2><p>כשהמשחק יתחיל, השאלה תופיע כאן.</p>';
+      if(S.phase==='vote') h+=`<h2>${R.q}</h2>${R.opts.map((x,i)=>`<button data-c="${i}" aria-pressed="${c===i}">${LETTERS[i]}. ${x.t}</button>`).join('')}<p>${srv!=null?'הבחירה התקבלה. אפשר לשנות עד שחושפים.':c!=null?'שולחים...':'החליטו ביחד ולחצו.'}</p>`;
+      if(S.phase==='reveal') h+=`<h2>${o?o.t:'לא החלטתם בזמן'}</h2><p>מקום ${r}. הסתכלו על הלוח.</p>`;
+      if(S.phase==='final') h+=`<h2>סיימתם במקום ${r}</h2><p>${score(m)} נקודות</p>`;
+      h+=`<div class="foot">${statHTML(m,T.c,S.phase==='reveal'&&o?o.fx:null)}</div>`;
+    }
+    if(h!==last){ last=h; el.innerHTML=h; }
+  }
+  el.onclick=e=>{
+    const j=e.target.closest('[data-j]'), c=e.target.closest('[data-c]');
+    if(j){ const t=+j.dataset.j; if(S.owner[t]&&force!==t){force=t;draw();return} send({type:'join',team:t,force:force===t}); }
+    if(c){ sent={r:S.round,c:+c.dataset.c}; send({type:'pick',team:S.owner.indexOf(id),round:S.round,choice:sent.c}); draw(); }
+  };
+  setInterval(()=>{ if(!S||Date.now()-heard>3000) send({type:'hello'}); draw(); },1500);
+  draw();
+}
+addEventListener('hashchange',()=>location.reload());
+isPhone?startPhone():startBoard();
+}
+</script>
+</body>
+</html>
