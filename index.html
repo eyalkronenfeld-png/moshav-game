@@ -58,6 +58,7 @@ ol li{display:grid;grid-template-columns:2ch 1fr auto;gap:12px;align-items:cente
 .picks button{flex:1;font-family:"Secular One",Arial,sans-serif}
 .picks button[aria-pressed=true]{color:#fff;background:var(--c)}
 .done{position:absolute;top:58px;right:10px;background:#fff;border-radius:8px;padding:2px 12px}
+.done button{font-size:15px;min-height:32px;padding:2px 10px;margin-inline-start:6px}
 
 /* הטלפון */
 #phone{min-height:100%;background:var(--c,var(--sea));color:#fff;padding:20px max(16px,calc((100% - 520px)/2));display:flex;flex-direction:column;gap:14px}
@@ -106,30 +107,30 @@ const TEAMS = [
 ];
 /* fx = [דיור, פרנסה, קהילה] */
 const ROUNDS = [
-  {title:'דיור', q:'הגעתם לשטח כמעט ריק. איפה תגורו?',
+  {title:'דיור', q:'הגעתם לשטח כמעט ריק, ועוד אין בתים. איפה תגורו בינתיים?',
    opts:[
-    {t:'באוהלים, ומתחילים לעבוד מחר', fx:[1,2,1]},
-    {t:'בפחונים ובבדונים, עד שייבנו בתים', fx:[2,1,1]},
-    {t:'מחכים במעברה עד שיהיו בתי קבע', fx:[3,0,0]}],
-   fact:'היו מושבים שהוקמו בכפרים ערביים שהתרוקנו במלחמת העצמאות, והעולים גרו בבתים שנשארו. במקומות אחרים גרו בפחונים, בבדונים ולפעמים באוהלים.'},
-  {title:'אנשים', q:'מי יגור יחד במושב?',
+    {t:'באוהלים. לא נוח, אבל מתחילים לעבוד כבר מחר', fx:[1,2,1]},
+    {t:'בצריפים פשוטים מפח, עד שייבנו בתים', fx:[2,1,1]},
+    {t:'נשארים במעברה ומחכים שהבתים יהיו מוכנים', fx:[3,0,0]}],
+   fact:'חלק מהמושבים הוקמו בכפרים ערביים שהתרוקנו במלחמת העצמאות, והעולים גרו בבתים שנשארו. במקומות אחרים גרו בצריפים מפח, ולפעמים באוהלים.'},
+  {title:'אנשים', q:'אילו משפחות יגורו יחד במושב?',
    opts:[
-    {t:'משפחות מאותה ארץ', fx:[0,1,3]},
-    {t:'שתי קבוצות מארצות שונות', fx:[1,2,0]},
-    {t:'שתי קבוצות, עם ועד משותף לשתיהן', fx:[1,1,2]}],
-   fact:'בדרך כלל יישבו יחד עולים מאותו אזור. במושב חדיד צורפו לעולי תימן עולים מרומניה, ונוצרה מתיחות בין הקבוצות.'},
-  {title:'פרנסה', q:'רובכם באתם מהעיר. ממה תתפרנסו?',
+    {t:'רק משפחות שעלו מאותה ארץ', fx:[0,1,3]},
+    {t:'משפחות משתי ארצות שונות', fx:[1,2,0]},
+    {t:'משפחות משתי ארצות, ונציגים משתיהן מחליטים ביחד', fx:[1,1,2]}],
+   fact:'בדרך כלל גרו יחד עולים מאותו אזור בעולם. במושב חדיד גרו עולים מתימן, ואחר כך הצטרפו אליהם עולים מרומניה. זה יצר מתח בין הקבוצות.'},
+  {title:'פרנסה', q:'רוב העולים באו מהעיר ולא עבדו אף פעם בחקלאות. איך הם יתפרנסו?',
    opts:[
     {t:'רק מחקלאות, כבר מהיום הראשון', fx:[0,1,1]},
-    {t:'מעבודה בשכר: בונים בתים וסוללים כבישים', fx:[2,2,0]},
-    {t:'חצי יום עבודה בשכר וחצי יום בשדה', fx:[1,2,1]}],
-   fact:'בהתחלה המתיישבים עבדו בשכר: בנו את הבתים שלהם, הניחו קווי מים וסללו כבישים. כך התפרנסו עד שהמשק החקלאי התבסס.'},
-  {title:'המדריך', q:'הגיע מדריך ממושב ותיק. מי מחליט?',
+    {t:'יקבלו משכורת על בניית בתים וסלילת כבישים', fx:[2,2,0]},
+    {t:'חצי יום יעבדו במשכורת, וחצי יום בשדה שלהם', fx:[1,2,1]}],
+   fact:'בהתחלה העולים קיבלו משכורת על בניית הבתים שלהם, הנחת צינורות מים וסלילת כבישים. כך הם התפרנסו עד שהיה אפשר לחיות מהחקלאות.'},
+  {title:'המדריך', q:'למושב הגיע מדריך, חקלאי מנוסה ממושב ותיק. מי ינהל את המושב?',
    opts:[
     {t:'המדריך, כי יש לו ניסיון', fx:[1,3,-1]},
-    {t:'התושבים לבד, כי זה המושב שלהם', fx:[0,0,3]},
-    {t:'המדריך מלמד תושבים לנהל, וזה לוקח זמן', fx:[0,1,2]}],
-   fact:'בהתחלה המדריך היה גם מזכיר המושב. המדריכים באו לשנה או שנתיים, וניסו להכשיר תושבים שינהלו את המושב אחריהם.'},
+    {t:'העולים לבד, כי זה הבית שלהם', fx:[0,0,3]},
+    {t:'המדריך ילמד את העולים לנהל, אבל זה ייקח זמן', fx:[0,1,2]}],
+   fact:'בהתחלה המדריך גם ניהל את המושב. המדריכים באו לשנה או שנתיים, וניסו ללמד את העולים לנהל אותו בעצמם.'},
   {title:'משבר', q:'אין כביש, אין תאורה, ומשפחות אורזות. מה עושים?',
    opts:[
     {t:'מביאים משפחות חדשות במקום מי שעוזב', fx:[0,3,-1]},
@@ -257,7 +258,7 @@ function startBoard(){
     if(!m||typeof m!=='object') return;
     if(m.type==='hello') return cast();
     const t=m.team; if(!Number.isInteger(t)||!TEAMS[t]||typeof m.id!=='string') return;
-    if(m.type==='join' && (!S.owner[t]||S.owner[t]===m.id||m.force)){ S.owner=S.owner.map((o,i)=>i===t?m.id:o===m.id?null:o); draw(); }
+    if(m.type==='join' && (!S.owner[t]||S.owner[t]===m.id)){ S.owner=S.owner.map((o,i)=>i===t?m.id:o===m.id?null:o); draw(); }
     if(m.type==='pick' && S.owner[t]===m.id && m.round===S.round) pick(t,m.choice);
   },()=>{ loadQR(); draw(); });
   const cast=()=>net.send({type:'state',S:{...S,left:left()}});
@@ -300,7 +301,7 @@ function startBoard(){
   function side(){
     const R=ROUNDS[S.round];
     if(S.phase==='lobby') return `<h1>מקימים מושב</h1>
-      <p class="big">שנת 1949. אתם עולים חדשים, ואין מספיק דירות. המדינה שולחת אתכם להקים מושב. חמש החלטות יקבעו איך הוא ייראה.</p>
+      <p class="big">שנת 1950. אתם עולים חדשים, ואין מספיק דירות. המדינה שולחת אתכם להקים מושב. חמש החלטות יקבעו איך הוא ייראה.</p>
       ${manual?'<p class="big">כל קבוצה מחליטה ביחד ואומרת בקול: א, ב או ג.</p>'
         :net.up?join():'<p class="big">מתחברים לאינטרנט... אם זה לא מסתדר, לחצו "לבחור מהמחשב" ומשחקים בלי טלפונים.</p>'}
       <p class="big">מנצח המושב עם הכי הרבה נקודות. המדד החלש ביותר נספר פעמיים, אז אל תזניחו אף אחד.</p>`;
@@ -325,10 +326,10 @@ function startBoard(){
     const key=n+JSON.stringify(S.picks.map(p=>p.slice(0,n)));
     if(key!==sceneKey){ sceneKey=key; $('land').innerHTML=TEAMS.map((_,t)=>`<article class="vil">${scene(S,t)}<div class="info"></div></article>`).join(''); }
     document.querySelectorAll('.vil').forEach((el,t)=>{
-      const T=TEAMS[t], c=S.picks[t][S.round], o=ROUNDS[S.round].opts[c];
+      const T=TEAMS[t], c=S.picks[t][S.round], o=ROUNDS[S.round].opts[c], joining=!manual&&(S.phase==='lobby'||showQR);
       el.classList.toggle('first',n>0&&r[t]===1);
-      const status=S.phase==='lobby'?(manual?'':S.owner[t]?'מחוברים':'מחכים לטלפון'):S.phase==='vote'&&!manual?(c!=null?'החליטו':'מתלבטים'):rev&&c==null?'לא החליטו בזמן':'';
-      el.querySelector('.info').innerHTML=`<h3 class="name" style="background:${T.c}">${T.name}</h3>${n?`<span class="rank num">מקום ${r[t]}</span>`:''}${status?`<span class="done">${status}</span>`:''}
+      const status=joining?(S.owner[t]?'מחוברים':'מחכים לטלפון'):S.phase==='lobby'?'':S.phase==='vote'&&!manual?(c!=null?'החליטו':'מתלבטים'):rev&&c==null?'לא החליטו בזמן':'';
+      el.querySelector('.info').innerHTML=`<h3 class="name" style="background:${T.c}">${T.name}</h3>${n?`<span class="rank num">מקום ${r[t]}</span>`:''}${status?`<span class="done">${status}${joining&&S.owner[t]?` <button data-free="${t}" aria-label="לשחרר את ${T.name}">לשחרר</button>`:''}</span>`:''}
         ${statHTML(meters(S,t),T.c,rev&&o?o.fx:null)}
         ${manual&&S.phase==='vote'?`<div class="picks" style="--c:${T.c}">${LETTERS.map((l,i)=>`<button data-t="${t}" data-c="${i}" aria-pressed="${c===i}" aria-label="${T.name}, תשובה ${l}">${l}</button>`).join('')}</div>`:''}`;
     });
@@ -344,7 +345,7 @@ function startBoard(){
   $('manual').onclick=()=>{manual=!manual;draw()};
   $('code').onclick=()=>{showQR=!showQR;draw()};
   $('full').onclick=()=>{ document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{}); };
-  $('land').onclick=e=>{ const b=e.target.closest('[data-t]'); if(b) pick(+b.dataset.t,+b.dataset.c); };
+  $('land').onclick=e=>{ const f=e.target.closest('[data-free]'); if(f){ S.owner[+f.dataset.free]=null; draw(); return; } const b=e.target.closest('[data-t]'); if(b) pick(+b.dataset.t,+b.dataset.c); };
   addEventListener('keydown',e=>{ if(e.repeat||e.target.closest('button,a')&&e.key!=='ArrowLeft'&&e.key!=='ArrowRight') return;
     if([' ','Enter','ArrowLeft','PageDown'].includes(e.key)){e.preventDefault();next()} if(['ArrowRight','PageUp'].includes(e.key)){e.preventDefault();back()} });
   setInterval(()=>{ const c=$('clock'); if(c) c.textContent=left()||'זמן!'; cast(); },1000);
@@ -354,16 +355,16 @@ function startBoard(){
 /* ---------- מסך הטלפון ---------- */
 function startPhone(){
   const el=$('phone'); el.hidden=false;
-  let id, S=null, force=-1, last='', sent=null, heard=0;
-  try{ id=sessionStorage.mid }catch{}
-  id=id||Math.random().toString(36).slice(2); try{sessionStorage.mid=id}catch{}
+  let id, S=null, last='', sent=null, heard=0;
+  try{ id=localStorage.mid }catch{}
+  id=id||Math.random().toString(36).slice(2); try{localStorage.mid=id}catch{}
   const net=connect(m=>{ if(m&&m.type==='state'){ S=m.S; heard=Date.now(); if(S.phase==='lobby') sent=null; draw(); } },()=>{ send({type:'hello'}); draw(); });
   const send=m=>net.send({...m,id});
   function draw(){
     const t=S?S.owner.indexOf(id):-1, T=TEAMS[t]; let h;
     el.style.setProperty('--c',T?T.c:'#0f5c6b');
     if(!S||Date.now()-heard>8000) h='<h1>מקימים מושב</h1><h2>מתחברים ללוח...</h2><p>אם זה לא מתחבר, אמרו את הבחירה שלכם בקול.</p>';
-    else if(!T) h=`<h1>בחרו מושב</h1>${TEAMS.map((x,i)=>`<button data-j="${i}">${x.name}${S.owner[i]?(force===i?'<br>תפוס. לחצו שוב כדי להחליף טלפון':' (תפוס)'):''}</button>`).join('')}`;
+    else if(!T) h=`<h1>בחרו מושב</h1>${TEAMS.map((x,i)=>`<button data-j="${i}"${S.owner[i]?' disabled':''}>${x.name}${S.owner[i]?' (תפוס)':''}</button>`).join('')}${S.owner.some(Boolean)?'<p>החלפתם טלפון? בקשו מהמציג לשחרר את המושב שלכם.</p>':''}`;
     else {
       const m=meters(S,t), R=ROUNDS[S.round], srv=S.picks[t][S.round], c=sent&&sent.r===S.round?sent.c:srv, o=R.opts[srv], r=ranks(S)[t];
       h=`<h1>${T.name}</h1>`;
@@ -377,7 +378,7 @@ function startPhone(){
   }
   el.onclick=e=>{
     const j=e.target.closest('[data-j]'), c=e.target.closest('[data-c]');
-    if(j){ const t=+j.dataset.j; if(S.owner[t]&&force!==t){force=t;draw();return} send({type:'join',team:t,force:force===t}); }
+    if(j) send({type:'join',team:+j.dataset.j});
     if(c){ sent={r:S.round,c:+c.dataset.c}; send({type:'pick',team:S.owner.indexOf(id),round:S.round,choice:sent.c}); draw(); }
   };
   setInterval(()=>{ if(!S||Date.now()-heard>3000) send({type:'hello'}); draw(); },1500);
